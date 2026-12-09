@@ -119,6 +119,18 @@ export default function Contact() {
                         EWZ2NFD5U4SBPC76FOFJSNGRWM
                     </Link>
                 </p>
+                <p className={styles.keyoxideNote}>
+                    Note: Keyoxide is currently experiencing issues, so verification may fail.
+                    See{" "}
+                    <Link href="https://codeberg.org/keyoxide/aspe-server-rs/issues/4" target="_blank">
+                        aspe-server-rs issue #4
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="https://codeberg.org/keyoxide/keyoxide-web/issues/267" target="_blank">
+                        keyoxide-web issue #267
+                    </Link>{" "}
+                    for details.
+                </p>
             </PageSection>
 
             {/* Socials */}
