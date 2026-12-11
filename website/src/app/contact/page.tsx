@@ -51,7 +51,6 @@ export default function Contact() {
                 </p>
             </Stack>
 
-            {/* Email contact - preferred, ganz oben */}
             <PageSection className={styles.contactSection}>
                 <h2>Preferred</h2>
                 <p>
