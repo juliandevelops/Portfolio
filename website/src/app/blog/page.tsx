@@ -1,122 +1,138 @@
-import fs from "node:fs"
-import path from "node:path";
 import Link from "next/link";
-import LinkContainer from "@/components/linkContainer";
-import PageSection from "@/components/PageSection";
-import Stack from "@/components/Stack";
-import { blogTags } from "@/data/content";
-import styles from "./page.module.scss";
+import { ArrowUpRight, Clock } from "lucide-react";
+import { getAllBlogPosts } from "@/lib/blog";
 
 export const metadata = {
-    title: 'juliandevelops - Blog',
-    description: 'Read my latest blog posts and updates',
-    keywords: [
-        "Developer Blog",
-        "Programming Blog",
-        "Blog",
-        "Personal Blog",
-        "juliandevelops Blog",
-        "Blog",
-    ],
-    formatDetection: {
-        email: true,
-        address: true,
-        telephone: true,
+  title: "juliandevelops — Blog",
+  description: "Read my latest blog posts and updates",
+  keywords: [
+    "Developer Blog",
+    "Programming Blog",
+    "Blog",
+    "Personal Blog",
+    "juliandevelops Blog",
+  ],
+  formatDetection: {
+    email: true,
+    address: true,
+    telephone: true,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    nocache: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      noimageindex: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
-    robots: {
-        index: true,
-        follow: true,
-        nocache: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            noimageindex: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-        },
-    },
-}
-
-class BlogEntryDetails {
-    title: string
-    identifier: string
-    previewText: string
-    tags: string[]
-
-    constructor(title: string, identifier: string, previewText: string, tags: string[]) {
-        this.title = title;
-        this.identifier = identifier;
-        this.previewText = previewText;
-        this.tags = tags;
-    }
-}
+  },
+};
 
 export default async function Blog({
-    searchParams,
+  searchParams,
 }: {
-    searchParams: Promise<{ tag?: string }>;
+  searchParams: Promise<{ tag?: string }>;
 }) {
-    const { tag } = await searchParams;
-    const activeTag = tag ? tag.toLowerCase() : null;
+  const { tag } = await searchParams;
+  const activeTag = tag ? tag.toLowerCase() : null;
 
-    const blogEntryFiles: string[] = fs.readdirSync("./public/blog");
-    const blogEntries: BlogEntryDetails[] = [];
-    for (const fileName of blogEntryFiles) {
-        const fullPath: string = path.join("./public/blog/", fileName);
-        const fileContents: string = fs.readFileSync(fullPath, "utf8");
-        const headline: string = fileContents.split("\n")[0].replace("# ", "");
-        const preview: string = fileContents.split("\n").slice(1, 4).join(" ");
-        const identifier = fileName.replace(".md", "");
-        const tags = blogTags[identifier] ?? [];
-        blogEntries.push(new BlogEntryDetails(headline, identifier, preview, tags));
-    }
-    const allTags: string[] = [...new Set(blogEntries.flatMap((e) => e.tags))];
-    const visibleEntries = activeTag
-        ? blogEntries.filter((e) => e.tags.some((t) => t.toLowerCase() === activeTag))
-        : blogEntries;
+  const blogEntries = getAllBlogPosts();
+  const allTags = Array.from(new Set(blogEntries.flatMap((e) => e.tags)));
+  const visibleEntries = activeTag
+    ? blogEntries.filter((e) =>
+        e.tags.some((t) => t.toLowerCase() === activeTag)
+      )
+    : blogEntries;
 
-    return (
-        <main>
-            <Stack>
-                <h1>Blog</h1>
-                <p>Read more about my work, projects, and thoughts on software development.</p>
-            </Stack>
-            <div className={styles.tagFilter}>
-                <Link
-                    href="/blog"
-                    className={`${styles.tag} ${!activeTag ? styles.activeTag : ""}`}
-                >
-                    All
-                </Link>
-                {allTags.map((t) => (
-                    <Link
-                        key={t}
-                        href={`/blog?tag=${encodeURIComponent(t)}`}
-                        className={`${styles.tag} ${activeTag === t.toLowerCase() ? styles.activeTag : ""}`}
-                    >
-                        {t}
-                    </Link>
-                ))}
-            </div>
-            <PageSection>
-                <h2>Entries</h2>
-                {visibleEntries.length === 0 ? (
-                    <p>No blog entries found{activeTag ? ` for "${activeTag}"` : ""}.</p>
-                ) : (
-                    <div className="stack">
-                        {visibleEntries.map((details) => (
-                            <LinkContainer
-                                name={details.title}
-                                description={details.previewText}
-                                href={`/blog/${details.identifier}`}
-                                key={details.identifier}
-                            />
-                        ))}
-                    </div>
+  return (
+    <main className="mx-auto max-w-[1160px] px-5 pb-12 pt-12 sm:px-8 sm:pt-16">
+      <div className="mb-10">
+        <h1 className="text-[clamp(2.2rem,4.5vw,3.4rem)] font-semibold text-[var(--headline-color)]">
+          Blog
+        </h1>
+        <p className="mt-3 max-w-2xl text-[16.5px] leading-relaxed text-[var(--text-color)]">
+          Read more about my work, projects, and thoughts on software
+          development.
+        </p>
+      </div>
+
+      <div className="mb-8 flex flex-wrap items-center gap-2">
+        <Link
+          href="/blog"
+          className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            !activeTag
+              ? "bg-[var(--accent-color)] text-[#141414]"
+              : "bg-[var(--surface-subtle)] text-[var(--text-color)] hover:text-[var(--headline-color)]"
+          }`}
+        >
+          All ({blogEntries.length})
+        </Link>
+        {allTags.map((t) => {
+          const active = activeTag === t.toLowerCase();
+          return (
+            <Link
+              key={t}
+              href={`/blog?tag=${encodeURIComponent(t)}`}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                active
+                  ? "bg-[var(--accent-color)] text-[#141414]"
+                  : "bg-[var(--surface-subtle)] text-[var(--text-color)] hover:text-[var(--headline-color)]"
+              }`}
+            >
+              {t}
+            </Link>
+          );
+        })}
+      </div>
+
+      {visibleEntries.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-[var(--surface-border-strong)] bg-[var(--surface-subtle)] px-6 py-14 text-center">
+          <p className="text-sm text-[var(--muted-text)]">
+            No blog entries found{activeTag ? ` for "${tag}"` : ""}.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {visibleEntries.map((post) => (
+            <Link
+              key={post.slug}
+              href={`/blog/${post.slug}`}
+              className="group grid gap-5 rounded-xl bg-[var(--surface-subtle)] p-6 transition-colors hover:bg-[var(--surface-color)] sm:grid-cols-12 sm:items-start"
+            >
+              <div className="sm:col-span-5">
+                <h2 className="text-xl font-semibold text-[var(--headline-color)] transition-colors group-hover:text-[var(--accent-color)]">
+                  {post.title}
+                </h2>
+                {post.tags.length > 0 && (
+                  <p className="mt-1.5 text-xs text-[var(--muted-text)]">
+                    {post.tags.join(" · ")}
+                  </p>
                 )}
-                <p>Stay tuned for updates!</p>
-            </PageSection>
-        </main>
-    )
+              </div>
+
+              <p className="text-[15px] leading-relaxed text-[var(--text-color)] sm:col-span-5">
+                {post.excerpt}
+              </p>
+
+              <div className="flex items-center justify-between gap-3 sm:col-span-2 sm:justify-end">
+                <span className="inline-flex items-center gap-1 text-xs text-[var(--muted-text)]">
+                  <Clock className="h-3.5 w-3.5" />
+                  <span>{post.readingTimeMinutes} min read</span>
+                </span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--muted-text)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-color)]" />
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <p className="mt-8 text-sm text-[var(--muted-text)]">
+        Stay tuned for updates!
+      </p>
+    </main>
+  );
 }

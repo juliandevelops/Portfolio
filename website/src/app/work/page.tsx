@@ -1,119 +1,72 @@
-"use client";
-
-import { useState } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
-import styles from "./page.module.scss";
-import getProjects from "@/data/mapping";
-import Project from "@/objects/project";
-import ProjectType from "@/objects/project_type";
-import LinkContainer from "@/components/linkContainer";
+import { ArrowUpRight } from "lucide-react";
+import { getAllProjects, getProjectTypes } from "@/lib/projects";
+import WorkArchiveClient from "@/components/work/WorkArchiveClient";
+import SectionHeader from "@/components/ui/SectionHeader";
 
-export default function Work() {
-    const ar: unknown[] = getProjects();
-    const projects: Project[] = ar[0] as Project[];
-    const types: ProjectType[] = ar[1] as ProjectType[];
-    const allType: ProjectType = {
-        identifier: "all",
-        name: "All"
-    }
-    const [type, setType] = useState(allType);
+export const metadata = {
+  title: "juliandevelops — Work",
+  description:
+    "All projects, apps, plugins, packages, and command line tools by juliandevelops.",
+};
 
-    return (
-        <main className={styles.workPage}>
-            <div className={styles.hero}>
-                <h1>Work</h1>
-                <p>All my projects, apps, packages and tools — archived and grouped by type.</p>
-                <p>Note: My current focus is on more complex projects coming soon, so most current projects are on hold for a while.</p>
-            </div>
-            {/* Type selector */}
-            <h2>Type</h2>
-            <div className={styles.typeSelector}>
-                <ul>
-                    <li key="all">
-                        <button
-                            onClick={() => setType(allType)}
-                            className={"all" == type.identifier ? styles.active : ''}
-                        >
-                            All
-                        </button>
-                    </li>
-                    {types.map((t) => (
-                        <li key={t.identifier}>
-                            <button
-                                onClick={() => setType(t)}
-                                className={t.identifier == type.identifier ? styles.active : ''}
-                            >
-                                {t.name}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-            {/* Projects */}
-            <div style={{ height: "30px" }}></div>
-            {type.identifier == "all" ? ShowAllProjects(types, projects) :
-                <>
-                    <h2>{type.name}</h2>
-                    <div className={styles.projectGrid}>
-                        {projects.filter((p) => p.projectType == type.identifier).length == 0 ?
-                            <div className={styles.emptyState}>
-                                <b>No projects of this type available yet.</b>
-                                <p>Stay tuned for more!</p>
-                            </div> :
-                            projects
-                                .filter((p) => p.projectType == type.identifier)
-                                .map((project) => (
-                                    <LinkContainer
-                                        name={project.name}
-                                        description={project.description}
-                                        href={`/work/projects/${project.identifier}`}
-                                        key={project.identifier}
-                                    />
-                                ))}
-                    </div>
-                </>
-            }
-            {/* Contributions */}
-            <div className={styles.contributions}>
-                <h2>Contributions</h2>
-                <p>
-                    Currently no completed contributions to third-party open source projects.
-                    You can find my own repositories on{" "}
-                    <Link href="https://github.com/juliandevelops" target="_blank">GitHub</Link>.
-                </p>
-            </div>
-        </main>
-    );
-}
+export default function WorkPage() {
+  const projects = getAllProjects();
+  const types = getProjectTypes();
 
-function ShowAllProjects(types: ProjectType[], projects: Project[]) {
-    return (
-        <div key={"all-projects"}>
-            {
-                types.map((type) => (
-                    <div key={`all-type-${type.identifier}`} className={styles.typeBlock}>
-                        <h2>{type.name}</h2>
-                        <div className={styles.projectGrid}>
-                            {projects.filter((p) => p.projectType == type.identifier).length == 0 ?
-                                <div className={styles.emptyState}>
-                                    <b>No projects of this type available yet.</b>
-                                    <p>Stay tuned for more!</p>
-                                </div> :
-                                projects
-                                    .filter((p) => p.projectType == type.identifier)
-                                    .map((project) => (
-                                        <LinkContainer
-                                            name={project.name}
-                                            description={project.description}
-                                            href={`/work/projects/${project.identifier}`}
-                                            key={`all-${project.identifier}`}
-                                        />
-                                    ))}
-                        </div>
-                    </div>
-                )
-                )
-            }
-        </div>
-    );
+  return (
+    <main className="mx-auto max-w-[1160px] px-5 pb-12 pt-12 sm:px-8 sm:pt-16">
+      <div className="mb-10">
+        <h1 className="text-[clamp(2.2rem,4.5vw,3.4rem)] font-semibold text-[var(--headline-color)]">
+          Work
+        </h1>
+        <p className="mt-3 max-w-2xl text-[16.5px] leading-relaxed text-[var(--text-color)]">
+          All my projects, apps, packages, and tools — archived and filterable by
+          type, language, and status.
+        </p>
+        <p className="mt-2 text-sm text-[var(--muted-text)]">
+          Note: My current focus is on more complex projects coming soon, so most
+          current projects are on hold for a while.
+        </p>
+      </div>
+
+      <Suspense
+        fallback={
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <div
+                key={i}
+                className="h-48 animate-pulse rounded-xl bg-[var(--surface-subtle)]"
+              />
+            ))}
+          </div>
+        }
+      >
+        <WorkArchiveClient projects={projects} types={types} />
+      </Suspense>
+
+      <section className="mt-20">
+        <SectionHeader
+          title="Contributions"
+          description="Currently no completed contributions to third-party open source projects. You can find my own repositories on GitHub."
+          actionHref="https://github.com/juliandevelops"
+          actionLabel="Open GitHub"
+        />
+        <p className="text-sm text-[var(--text-color)]">
+          Looking for a specific repository or package source? Visit{" "}
+          <Link
+            href="https://github.com/juliandevelops"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-0.5 text-[var(--headline-color)] underline decoration-[var(--accent-color)]/60 underline-offset-3 hover:text-[var(--accent-color)]"
+          >
+            <span>github.com/juliandevelops</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+          .
+        </p>
+      </section>
+    </main>
+  );
 }

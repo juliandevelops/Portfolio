@@ -1,122 +1,93 @@
-import Image from "next/image";
 import Link from "next/link";
-import styles from "./page.module.scss";
-import getProjects from "@/data/mapping";
-import { featuredProjects, youtubeVideoId } from "@/data/content";
-import LinkContainer from "@/components/linkContainer";
+import { ArrowUpRight, Clock } from "lucide-react";
+import { youtubeVideoId } from "@/data/content";
+import {
+  getAllProjects,
+  getFeaturedProjects,
+  getProjectStats,
+} from "@/lib/projects";
+import { getAllBlogPosts } from "@/lib/blog";
+import HeroSection from "@/components/home/HeroSection";
+import ScrollThread from "@/components/home/ScrollThread";
+import FeaturedWorkBento from "@/components/home/FeaturedWorkBento";
+import PinnedShowcase from "@/components/home/PinnedShowcase";
+import PrivacyArchitectureDiagram from "@/components/home/PrivacyArchitectureDiagram";
+import SectionHeader from "@/components/ui/SectionHeader";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
-import Glyph from "@/components/Glyph";
 
 export default function Home() {
-  const allProjects = getProjects()[0] as { identifier: string; name: string; description: string }[];
-  const featured = featuredProjects
-    .map((id) => allProjects.find((p) => p.identifier === id))
-    .filter((p) => p !== undefined);
+  const allProjects = getAllProjects();
+  const featured = getFeaturedProjects();
+  const stats = getProjectStats();
+  const posts = getAllBlogPosts().slice(0, 3);
 
   return (
-    <main className={styles.home}>
-      <section className={styles.hero}>
-        <div className={styles.introduction}>
-          <div className={styles.heroImage}>
-            <Image
-              src="/me.png"
-              alt="A Portrait of myself"
-              width={140}
-              height={140}
-              priority
-            />
-          </div>
-          <div className={styles.heroText}>
-            <h1 className={styles.wordmark}>
-              <Glyph className={styles.wordmarkGlyph} variant="primary" />
-              juliandevelops
-            </h1>
-            <p className={styles.heroTagline}>building secure software</p>
-            <p className={styles.heroSubtitle}>
-              I build privacy-first software and explore security topics with a clear, minimal focus.
-            </p>
-            <div className={styles.heroActions}>
-              <Link className={styles.primaryButton} href="/work">
-                Explore work
-              </Link>
-              <Link className={styles.textLink} href="/contact">
-                Get in touch
-              </Link>
-            </div>
-          </div>
-        </div>
-        <div className={styles.heroMeta}>
-          <div>
-            <h3>Privacy by default</h3>
-            <p>Minimal data collection, transparent communication, zero tracking.</p>
-          </div>
-          <div>
-            <h3>Based in Stuttgart</h3>
-            <p>Studying at DHBW with a focus on applied security engineering.</p>
-          </div>
-        </div>
-      </section>
+    <main>
+      <ScrollThread />
 
-      <section className={styles.section}>
-        <h2>Selected work</h2>
-        <p>A few projects I am currently focused on. You can find all of them in the archive.</p>
-        <div className={styles.projectGrid}>
-          {featured.map((project) => (
-            <LinkContainer
-              key={project.identifier}
-              name={project.name}
-              description={project.description}
-              href={`/work/projects/${project.identifier}`}
-            />
-          ))}
-        </div>
-        <p>
-          <Link href="/work">Browse all projects</Link>
-        </p>
-      </section>
+      <HeroSection
+        totalProjects={stats.totalProjects}
+        activeCategories={stats.activeCategories}
+        publishedProjects={stats.publishedProjects}
+      />
+
+      <FeaturedWorkBento
+        projects={featured}
+        totalProjects={stats.totalProjects}
+      />
+
+      <PinnedShowcase projects={allProjects} />
+
+      <PrivacyArchitectureDiagram />
 
       {youtubeVideoId && (
-        <section className={styles.section}>
-          <h2>Latest video</h2>
-          <div className={styles.videoWrapper}>
+        <section className="mx-auto max-w-[1160px] px-5 py-20 sm:px-8 sm:py-28">
+          <SectionHeader
+            title="Latest video"
+            description="Loaded only after explicit consent."
+          />
+          <div className="relative aspect-video overflow-hidden rounded-xl bg-[var(--surface-subtle)]">
             <YouTubeEmbed videoId={youtubeVideoId} title="Latest YouTube video" />
           </div>
         </section>
       )}
 
-      <section className={styles.section}>
-        <h2>About me</h2>
-        <p>
-          Hi, great you&rsquo;re here. I&rsquo;m Julian Schumacher, a passionate Cyber Security student at DHBW Stuttgart.
-          I love exploring the world of technology and implementing my knowledge through various projects.
-          I&rsquo;m especially interested in cyber security topics and am eager to improve my skills in this field.
-        </p>
-      </section>
+      {posts.length > 0 && (
+        <section className="mx-auto max-w-[1160px] px-5 py-20 sm:px-8 sm:py-28">
+          <SectionHeader
+            title="Latest articles"
+            description="Notes on my work, projects, learnings, and thoughts on software development."
+            actionHref="/blog"
+            actionLabel="All articles"
+          />
 
-      <section className={styles.section}>
-        <h2>What I do</h2>
-        <p>
-          My passion is developing mobile and desktop applications with a focus on privacy and security.
-        </p>
-        <p>
-          You can get a taste of my work on my <Link href="/work">work page</Link>.
-        </p>
-      </section>
-
-      <section className={styles.section}>
-        <h2>What defines me and my work</h2>
-        <p>
-          At the focus of my work are privacy, security, and user experience.
-          I strive to create applications which are easy to get into while providing strong security and privacy features.
-          I believe, that user data are private and sensitive data and should be treated accordingly.
-          This also means that I don&rsquo;t collect personal data unless absolutely necessary for the functionality of my applications and services.
-          If so, I will always inform you and other users about it transparently and in detail.
-          Tracking of any kind is also not implemented, and if any future applications will implement it, it will be strickly for improving the application and usability and will be optional.
-        </p>
-        <small>
-          Find out more about security on the <Link href="/legal/privacy">dedicated page</Link>.
-        </small>
-      </section>
+          <div className="space-y-3">
+            {posts.map((post) => (
+              <Link
+                key={post.slug}
+                href={`/blog/${post.slug}`}
+                className="group grid gap-4 rounded-xl bg-[var(--surface-subtle)] p-5 transition-colors hover:bg-[var(--surface-color)] sm:grid-cols-12 sm:items-center sm:px-6"
+              >
+                <div className="sm:col-span-5">
+                  <h3 className="text-lg font-semibold text-[var(--headline-color)] transition-colors group-hover:text-[var(--accent-color)]">
+                    {post.title}
+                  </h3>
+                </div>
+                <p className="line-clamp-2 text-[14.5px] leading-relaxed text-[var(--text-color)] sm:col-span-5">
+                  {post.excerpt}
+                </p>
+                <div className="flex items-center justify-between gap-3 sm:col-span-2 sm:justify-end">
+                  <span className="inline-flex items-center gap-1 text-xs text-[var(--muted-text)]">
+                    <Clock className="h-3.5 w-3.5" />
+                    <span>{post.readingTimeMinutes} min</span>
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--muted-text)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-color)]" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

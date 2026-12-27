@@ -10,13 +10,17 @@
   },
   "dependencies": {
     "@vercel/speed-insights": "latest",
+    "lenis": "^1.3.32",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
     "remark-html": "^16.0.1",
-    "sass": "^1.97.1"
+    "sass": "^1.97.1",
+    "shiki": "^4.8.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -25,8 +29,8 @@
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "postcss": "^8.5.23",
     "eslint-config-next": "16.1.1",
+    "postcss": "^8.5.23",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

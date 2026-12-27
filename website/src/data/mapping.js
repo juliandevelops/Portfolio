@@ -26,7 +26,7 @@ function idToProject(projectID, type) {
   return new Project(
     type,
     projectID,
-    object["type-implemented"] ?? [],
+    object["type-implemented"] ?? object["type-ready"] ?? [],
     object["type-goal"] ?? [],
     object["platforms-ready"] ?? [],
     object["platforms-goal"] ?? [],
