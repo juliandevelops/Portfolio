@@ -7,6 +7,13 @@ import Header from "./header";
 import Footer from "./footer";
 import CookieBanner from "@/components/CookieBanner";
 import ConsentGate from "@/components/ConsentGate";
+import MotionProvider from "@/components/ui/MotionProvider";
+import ToastProvider from "@/components/ui/ToastProvider";
+import SmoothScrollProvider from "@/components/ui/SmoothScrollProvider";
+import IntroSequence from "@/components/ui/IntroSequence";
+import CommandPalette from "@/components/CommandPalette";
+import { getAllProjects } from "@/lib/projects";
+import { getAllBlogPosts } from "@/lib/blog";
 
 const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
@@ -22,7 +29,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "juliandevelops — building secure software",
-  description: "building secure software — privacy-first software, projects and writing by juliandevelops.",
+  description:
+    "building secure software — privacy-first software, projects and writing by juliandevelops.",
   publisher: "Julian Schumacher",
   applicationName: "juliandevelops",
   generator: "Next.js",
@@ -69,13 +77,15 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "juliandevelops — building secure software",
-    description: "building secure software — privacy-first software, projects and writing by juliandevelops.",
+    description:
+      "building secure software — privacy-first software, projects and writing by juliandevelops.",
     creator: "@juliandevelops",
     images: [],
   },
   openGraph: {
     title: "juliandevelops — building secure software",
-    description: "building secure software — privacy-first software, projects and writing by juliandevelops.",
+    description:
+      "building secure software — privacy-first software, projects and writing by juliandevelops.",
     url: "https://juliandevelops.com",
     siteName: "juliandevelops",
     images: [],
@@ -96,19 +106,30 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const projects = getAllProjects();
+  const posts = getAllBlogPosts();
+
   return (
     <html
-        lang="en"
-        className={`${ibmPlexSans.variable} ${jetbrainsMono.variable}`}
-      >
+      lang="en"
+      className={`${ibmPlexSans.variable} ${jetbrainsMono.variable}`}
+    >
       <body>
-        <Header />
-        {children}
-        <ConsentGate>
-          <SpeedInsights />
-        </ConsentGate>
-        <Footer />
-        <CookieBanner />
+        <MotionProvider>
+          <ToastProvider>
+            <SmoothScrollProvider>
+              <IntroSequence />
+              <Header />
+              <div className="min-h-[82vh] pt-14">{children}</div>
+              <Footer />
+              <CommandPalette projects={projects} posts={posts} />
+              <CookieBanner />
+              <ConsentGate>
+                <SpeedInsights />
+              </ConsentGate>
+            </SmoothScrollProvider>
+          </ToastProvider>
+        </MotionProvider>
       </body>
     </html>
   );
